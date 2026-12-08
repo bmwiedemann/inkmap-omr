@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+/work/
+# reader weights are a release asset, see models/MODELS.json
+/models/synth/e11c/

@@ -1,0 +1,8 @@
+The modules in src/inkmap_omr and the two tests in tests/ were taken from the scripts
+of a score project (BWV 248 after the Neue Bach-Ausgabe), repository "partitur",
+directory BWV248/gemeinfrei/scripts, at commit
+
+    56838aff48007e6737c44621d082a947b2c13461
+
+with tools/from_partitur.py (rename table and import rewriting; see its docstring for
+how to carry later fixes over).
