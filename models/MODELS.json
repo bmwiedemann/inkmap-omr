@@ -63,7 +63,8 @@
    "bytes": 62766243,
    "sha256": "a525af6a7aa338969141be42f74432c2ef1b84c166deeccfac5c18b8b04fbaaf",
    "same_weights_as": "12b340203149211f348cd74b640fa9db054f9e1278da9f2791eae84969680e60",
-   "what": "Map reader v4 (15.7 M parameters), reads the maps of unet_det_N_v9gen2. Default of read, survey and adapt. Not in git (62.8 MB): a release asset; put it at this path.",
+   "what": "Map reader v4 (15.7 M parameters), reads the maps of unet_det_N_v9gen2. Default of read, survey and adapt. Not in git (62.8 MB): download it from url and put it at this path.",
+   "url": "https://www.zq1.de/~bernhard/music/omr/tools/inkmap-omr/models/reader.pt",
    "trained_on": "Reader v3 (LilyPond renders only) fine-tuned for 4,000 steps on 8 synthetic and 8 real staves per batch. Real staves: 18,607 bars of Bach, Weihnachtsoratorium BWV 248, cut from scans of the Neue Bach-Ausgabe (1960) and the Bach-Gesellschaft edition, labels from a hand-checked text; 695 bars of Vivaldi, Gloria RV 589, cut from renders of two typeset (born-digital) full scores on IMSLP (805385 and 12032), labels from a hand-checked text; 260 bars of Mozart, Requiem, cut from a scan of the old Breitkopf & Härtel full score (IMSLP 26746), labels from another reader's bars that passed a strict agreement rule. The checkpoint holds the weights and the fine-tuning statistics, no image. same_weights_as is the sha256 of the file as the training run wrote it, which results made before 8 Dec 2026 record as model_sha256: the weights are bit for bit the same and so are the readings; only the directory names in its training record were made relative."
   }
  ]

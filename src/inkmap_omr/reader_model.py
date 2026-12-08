@@ -17,6 +17,7 @@ log probabilities.  A forced prefix (the metre context, or clef and key
 when the caller knows them) goes into either.
 """
 import math
+import os
 import sys
 
 import torch
@@ -340,6 +341,9 @@ class Reader(nn.Module):
 
 
 def load(path, device="cpu"):
+    if not os.path.exists(path):
+        sys.exit(f"reader weights not found: {path}\nThe shipped reader is not in git; "
+                 "models/MODELS.json has its url and sha256 (README, section Models).")
     ck = torch.load(path, map_location="cpu", weights_only=False)
     ck["cfg"].setdefault("n_vocab", N_VOCAB_V1)        # the prototype
     m = Reader(**ck["cfg"])

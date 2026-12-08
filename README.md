@@ -106,12 +106,12 @@ on.
 | `synth/model/unet_det_{L,M}.{pt,onnx}` | 17-class detectors; the L+M ensemble is the checker's default on scans | LilyPond renders only |
 | `synth/e11c/model_v4/reader.pt` | map reader v4 (15.7 M parameters) | renders, then fine-tuned on real staves, see below |
 
-The reader weights (62.8 MB) are not in git but a file of the release `v0.1.0`:
+The reader weights (62.8 MB) are not in git; download them:
 
 ```sh
 mkdir -p models/synth/e11c/model_v4
 curl -L -o models/synth/e11c/model_v4/reader.pt \
-    https://github.com/bmwiedemann/inkmap-omr/releases/download/v0.1.0/reader.pt
+    https://www.zq1.de/~bernhard/music/omr/tools/inkmap-omr/models/reader.pt
 sha256sum models/synth/e11c/model_v4/reader.pt    # compare with models/MODELS.json
 ```
 
