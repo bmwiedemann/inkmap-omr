@@ -106,9 +106,14 @@ on.
 | `synth/model/unet_det_{L,M}.{pt,onnx}` | 17-class detectors; the L+M ensemble is the checker's default on scans | LilyPond renders only |
 | `synth/e11c/model_v4/reader.pt` | map reader v4 (15.7 M parameters) | renders, then fine-tuned on real staves, see below |
 
-The reader weights (62.8 MB) are not in git; download `reader.pt` from the releases
-of this repository to `models/synth/e11c/model_v4/reader.pt` and compare its sha256
-with `MODELS.json`.
+The reader weights (62.8 MB) are not in git but a file of the release `v0.1.0`:
+
+```sh
+mkdir -p models/synth/e11c/model_v4
+curl -L -o models/synth/e11c/model_v4/reader.pt \
+    https://github.com/bmwiedemann/inkmap-omr/releases/download/v0.1.0/reader.pt
+sha256sum models/synth/e11c/model_v4/reader.pt    # compare with models/MODELS.json
+```
 
 Reader v4 was fine-tuned on staves cut from real page images: 18,607 bars of Bach's
 Weihnachtsoratorium BWV 248 (scans of the Neue Bach-Ausgabe and the Bach-Gesellschaft
