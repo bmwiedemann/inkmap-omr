@@ -29,10 +29,8 @@ import tempfile
 import cv2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-from synth_corpus import render  # noqa: E402
-
-GEMEINFREI = os.path.normpath(os.path.join(HERE, ".."))
-WORK = os.path.normpath(os.path.join(GEMEINFREI, "..", "..", "..", "work"))
+from .synth_render import render  # noqa: E402
+from .paths import WORK  # noqa: E402
 
 
 def style_block(rng):

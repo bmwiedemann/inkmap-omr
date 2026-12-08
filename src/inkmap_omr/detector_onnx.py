@@ -9,8 +9,7 @@ The export is UNet._forward (no padding branch: the runtime wrapper
 detector.OrtUNet pads to a multiple of 16 like UNet.forward), opset
 17, dynamic batch/height/width, legacy TorchScript exporter.  The file is
 byte-identical between runs (torch 2.15, onnx 1.23); its sha256 goes next to
-it (OUT.sha256).  The export needs the `onnx` package, which work/venv does
-not have:  PYTHONPATH=~/git/music/work/e16/pylib  (inference needs only
+it (OUT.sha256).  The export needs the `onnx` package (inference needs only
 onnxruntime).
 """
 import hashlib

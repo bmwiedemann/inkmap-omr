@@ -85,6 +85,7 @@ from .detector import checker_model, load_model, predict  # noqa: E402
 from .check_real import (parse_measures, required_accidentals,  # noqa
                            align, align_shift, components, key_alter)
 from . import staffspace  # noqa: E402
+from . import paths  # noqa: E402
 
 KINDS = ("rhythm", "tie", "missed_note", "phantom_note", "missing_acc", "unread_acc",
          "pitch_step", "pitch_clef", "pitch_odd", "carried_acc", "key")
@@ -1242,8 +1243,9 @@ def pipeline(mdir, nr, model, out_dir, log=print, srcs=None):
     Expected clefs from voices.py (NBA_CLEF for NBA/Rösler/Sibley, BGA_CLEF
     for BGA); the true key from movements.json when fixed, else the
     majority of homr's key signatures."""
+    paths.project_modules()
     import voices
-    cfg = json.load(open(os.path.join(HERE, "..", "movements.json"))).get(
+    cfg = json.load(open(paths.project_file("movements.json"))).get(
         str(nr), {})
     key = cfg.get("key") if isinstance(cfg.get("key"), int) else None
 
@@ -1251,7 +1253,7 @@ def pipeline(mdir, nr, model, out_dir, log=print, srcs=None):
     # instrument, e.g. Vl1-01.png): clef from orchestra.json; staves the
     # source writes transposed ("<src>_orch_transpose" in movements.json,
     # BGA trumpets/timpani in C) are checked in their written key C
-    orch = json.load(open(os.path.join(HERE, "..", "orchestra.json")))
+    orch = json.load(open(paths.project_file("orchestra.json")))
     OCLEF = {"treble": "G2", "bass": "F4", "alto": "C3", "tenor": "C4"}
 
     def transposed(src, voice):
@@ -1382,7 +1384,7 @@ def pipeline(mdir, nr, model, out_dir, log=print, srcs=None):
         n_flag += sum(1 for ks in b.values()
                       if any(k in RECOMMENDED_PROD for k in ks))
     log(f"check: {n_flag} flagged measures -> {out_dir}")
-    if os.environ.get("E11_CHECK_DEBUG"):
+    if paths.env("CHECK_DEBUG"):
         with open(os.path.join(out_dir, "_debug.jsonl"), "w") as f:
             for r in rows:
                 f.write(json.dumps({k: r.get(k) for k in
@@ -2017,7 +2019,7 @@ def main():
     # a bare file name (e.g. unet_det_N_v9gen2.pt, as omr-service passes it for
     # photo sources) is a model of WORK/synth/model, on the farm as locally
     a.model = ",".join(p if os.sep in p or os.path.exists(p)
-                       else os.path.join(WORK, "synth", "model", p)
+                       else paths.model("synth", "model", p)
                        for p in a.model.split(",") if p)
     model = load_model(a.model)
     if a.manifest:

@@ -141,8 +141,7 @@ def cmd_read(a):
     torch.set_num_threads(a.threads)
     model, ck = load(a.model, "cpu")
     mode_in = ck.get("input", "maps")
-    movements = json.load(open(os.path.join(D.GEMEINFREI,
-                                            "movements.json")))
+    movements = json.load(open(D.paths.project_file("movements.json")))
     k, n = (int(x) for x in a.shard.split("/"))
     out = os.path.join(a.real, a.tag)
     os.makedirs(out, exist_ok=True)
@@ -209,7 +208,7 @@ def bar_gold(b, src, voice, flags, tr):
     """Gold levels of one corpus bar for the scan `src` -> dict:
        homr   the scan's homr reading (homrf where the clef was forced)
        cons / agree / homr1   bool (see the module text)."""
-    import merge
+    from . import baralign as merge
     name = f"{src}-homr-{voice}"
     hname = name
     if f"{src}-homrf-{voice}" in b["readings"]:
@@ -226,8 +225,7 @@ def bar_gold(b, src, voice, flags, tr):
     eds = {n.split("-")[0] for n in agree}
     engs = {n.split("-")[1].replace("homrf", "homr") for n in agree}
     try:
-        import editions
-        ev = editions.fmt_to_events(hr)
+        ev = merge.fmt_to_events(hr)
         complete = bool(ev) and merge.length_ok(merge.key(
             [(o, p, d, t, None, False) for o, p, d, t in ev]))
     except Exception:
@@ -244,7 +242,7 @@ def reoct(fmt_s, ref_s):
     """A reading moved by whole octaves to where the reference reading of
     the bar lies (the corpus readings of some voices sit an octave off:
     their octave comes from norm.py's range rule, not from the page)."""
-    import merge
+    from . import baralign as merge
     a, b = fmt_key(fmt_s) if fmt_s else None, \
         fmt_key(ref_s) if ref_s else None
     if not a or not b or a == ("R",) or b == ("R",):
@@ -704,11 +702,10 @@ def strip_file(real, pid):
 
 
 def fmt_key(f):
-    import merge
-    import editions
+    from . import baralign as merge
     if f == "R":
         return ("R",)
-    ev = editions.fmt_to_events(f)
+    ev = merge.fmt_to_events(f)
     if not ev:
         return None
     return merge.key([(o, p, d, t, None, False) for o, p, d, t in ev])
@@ -718,9 +715,10 @@ def cmd_labels(a):
     """labels-K.jsonl: one row per usable real staff with its token labels
     (see the module text)."""
     import torch
-    import merge
+    from . import baralign as merge
     from . import reader_data as D
     from . import reader_eval as E
+    D.paths.project_modules()
     import voices as V
     from edition_truth import load_truth, truth_for
     from .reader_model import load, strip_input
@@ -728,8 +726,7 @@ def cmd_labels(a):
     torch.set_grad_enabled(False)
     model, ck = load(a.model, "cpu")
     mode_in = ck.get("input", "maps")
-    movements = json.load(open(os.path.join(D.GEMEINFREI,
-                                            "movements.json")))
+    movements = json.load(open(D.paths.project_file("movements.json")))
     et = load_truth()
 
     work = a.work or D.WORK

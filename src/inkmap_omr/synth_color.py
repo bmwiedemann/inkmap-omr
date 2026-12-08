@@ -46,8 +46,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GEMEINFREI = os.path.normpath(os.path.join(HERE, ".."))
-WORK = os.path.normpath(os.path.join(GEMEINFREI, "..", "..", "..", "work"))
+from .paths import WORK  # noqa: E402
 
 OVERRIDES = [
     ("NoteHead", "1 0 0"),

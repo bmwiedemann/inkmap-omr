@@ -50,7 +50,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 from . import reader_data as D  # noqa: E402
 
-DEFAULT_DET = os.path.join(D.WORK, "synth", "model", "unet_det_N_v9gen2.pt")
+DEFAULT_DET = D.paths.model("synth", "model", "unet_det_N_v9gen2.pt")
 STAFF, HEAD, STEM, BEAM, HOLLOW = 1, 2, 3, 13, 16
 BINARY = 0.95             # share of pixels at the two extreme grey levels: a binarized scan
 MIN_N = 20                 # fewer samples than this: the number is not sure
@@ -384,7 +384,7 @@ def main():
     ap.add_argument("--max-pages", type=int, default=40)
     a = ap.parse_args()
     if not os.path.isabs(a.det) and not os.path.exists(a.det):
-        a.det = os.path.join(D.WORK, a.det)
+        a.det = D.paths.model(a.det)
     res = measure(a.manifest, a.det, a.cache, a.threads, a.max_pages, a.source)
     tmp = a.out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

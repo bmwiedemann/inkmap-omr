@@ -69,7 +69,7 @@ from . import reader_tokens as T  # noqa: E402
 from . import reader_data as D  # noqa: E402
 
 # reader v4 (1 Dec 2026): v3 fine-tuned on v9gen2 maps with real BWV, Gloria and Requiem bars
-DEFAULT_MODEL = os.path.join(D.WORK, "synth", "e11c", "model_v4", "reader.pt")
+DEFAULT_MODEL = D.paths.model("synth", "e11c", "model_v4", "reader.pt")
 CLEF = {"G2": "treble", "F4": "bass", "C1": "soprano", "C3": "alto",
         "C4": "tenor", "G2-8": "treble_8"}
 STEP = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -216,7 +216,7 @@ def main():
     # detector v9gen2 (1 Dec 2026): one general detector (v5 + `--variants general` crops,
     # every crop its own style) instead of per-print ones; bench and BWV scans as v7old,
     # Ricordi reader right 591/676 (v7old 588/666), Requiem hollow heads 119/160 (v7old 33).
-    ap.add_argument("--det", default=os.path.join(D.WORK, "synth", "model", "unet_det_N_v9gen2.pt"))
+    ap.add_argument("--det", default=D.paths.model("synth", "model", "unet_det_N_v9gen2.pt"))
     ap.add_argument("--threads", type=int, default=4)
     # N3 (3 Dec 2026, re-baselined): the greedy decoder runs one token at a time on tiny
     # tensors; more threads only add synchronisation (1 thread 2.5x faster per staff than
@@ -262,12 +262,12 @@ def main():
             part, code = item.split("=", 1)
             if CLEF.get(code.strip()):
                 told[part.strip()] = CLEF[code.strip()]
-    # a model named relative to the work directory (E11C_WORK; the farm engine points it
-    # at the models it ships), as a work manifest names them
+    # a model named relative to the work directory (INKMAP_WORK, or the shipped models/),
+    # as a work manifest names them
     for name in ("model", "det"):
         path = getattr(a, name)
         if not os.path.isabs(path) and not os.path.exists(path):
-            setattr(a, name, os.path.join(D.WORK, path))
+            setattr(a, name, D.paths.model(path))
     # read when torch's libgomp loads (torch is imported below, not before)
     os.environ["OMP_WAIT_POLICY"] = a.omp_wait.upper()
     import time

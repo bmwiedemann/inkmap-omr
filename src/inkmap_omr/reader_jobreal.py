@@ -83,7 +83,7 @@ def notes_target(notes, bar_q):
 def cmd_labels(a):
     import cv2
     import torch
-    import merge
+    from . import baralign as merge
     from . import staffspace
     from . import reader_data as D
     from . import reader_eval as E

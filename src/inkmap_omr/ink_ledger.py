@@ -690,9 +690,9 @@ def main():
     ap.add_argument("files", nargs="*", help="page images, named only for farm uploads")
     a = ap.parse_args()
     if not os.path.isabs(a.det) and not os.path.exists(a.det):
-        a.det = os.path.join(D.WORK, a.det)
+        a.det = D.paths.model(a.det)
     if a.noise_model and not os.path.isabs(a.noise_model) and not os.path.exists(a.noise_model):
-        a.noise_model = os.path.join(D.WORK, a.noise_model)
+        a.noise_model = D.paths.model(a.noise_model)
     import cv2
     import torch
     torch.set_num_threads(a.threads)

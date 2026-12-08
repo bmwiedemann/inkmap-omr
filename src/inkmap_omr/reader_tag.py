@@ -16,7 +16,7 @@ checkpoint reads exactly as that reader until it is trained.
       batches (the control).
 
 At inference page_tag.py run loads a TagReader through reader_model.load; its
-tag comes from E11_RTAG (a tag or unknown, fixed for the run).
+tag comes from INKMAP_RTAG (a tag or unknown, fixed for the run).
 """
 import argparse
 import glob

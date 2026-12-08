@@ -26,11 +26,11 @@ Subcommands
           same class weights, optimiser, schedule, resume per epoch)
   auto    the deterministic auto-detector on sources (PDF, images) and
           page images; prints / writes the per-page and per-source tags
-  run     run a script (an eval, reader_job.py, the checker) with tag
-          models loadable by detector.load_model and the tag of each
-          page set from E11_TAG: unknown | born | scan | 1bit | photo |
+  run     run an inkmap command (an eval, read, check: `tag run check ...`)
+          with tag models loadable by detector.load_model and the tag of each
+          page set from INKMAP_TAG: unknown | born | scan | 1bit | photo |
           auto | rules:FILE.json ([[regex on the image path, tag], ...],
-          first match; no match = error).  E11_TAG_LOG=FILE appends one
+          first match; no match = error).  INKMAP_TAG_LOG=FILE appends one
           line per page (path, tag).
 
 Nothing here changes a default: plain checkpoints load and run as before.
@@ -122,7 +122,7 @@ def make_tag_unet(cout, ch=16, depth=5, norm=True, ntag=len(TAGS)):
                         t = tg
                         break
                 if t is None:
-                    raise RuntimeError(f"E11_TAG rules: no rule for {path}")
+                    raise RuntimeError(f"INKMAP_TAG rules: no rule for {path}")
             else:
                 t = m
             self.set_tag(t)
@@ -739,23 +739,20 @@ def cmd_auto(a):
 # run a script with tag models
 
 def cmd_run(argv):
-    import runpy
-    script = os.path.abspath(argv[0])
-    sdir = os.path.dirname(script)
-    sys.path.insert(0, sdir)       # the script's own modules win, as before
-    if HERE not in sys.path:
-        sys.path.append(HERE)
+    from . import cli, paths
+    if not argv or argv[0] not in cli.COMMANDS:
+        sys.exit("tag run COMMAND [ARGS]: COMMAND is an inkmap command")
     import cv2
     import torch
     from . import detector as ev
-    mode = os.environ.get("E11_TAG", "unknown")
+    mode = paths.env("TAG", "unknown")
     rules = None
     if mode.startswith("rules:"):
         rules = json.load(open(mode[6:]))
         mode = "rules"
     elif mode not in TAGS + ("unknown", "auto"):
-        sys.exit(f"E11_TAG={mode}?")
-    log = os.environ.get("E11_TAG_LOG")
+        sys.exit(f"INKMAP_TAG={mode}?")
+    log = paths.env("TAG_LOG")
     tagged = []
     orig_load = ev.load_model
 
@@ -789,15 +786,16 @@ def cmd_run(argv):
             return fn(model, gray, *a, **k)
         return wrapped
     ev.predict_logits = hook(ev.predict_logits)
-    # reader_data reads E11C_OUT / E11C_WORK when it is imported, and scripts
-    # set them before their import (tz_eval_det.py): patch it on its first
-    # import instead of importing it here
+    # reader_data reads INKMAP_OUT / INKMAP_WORK when it is imported, and callers
+    # may set them before its import: patch it on its first import instead of
+    # importing it here
+    rd = __package__ + ".reader_data"
     import importlib.abc
     import importlib.machinery
 
     class _Patch(importlib.abc.MetaPathFinder):
         def find_spec(self, name, path, target=None):
-            if name != "reader_data":
+            if name != rd:
                 return None
             spec = importlib.machinery.PathFinder.find_spec(name, path)
             if spec is None:
@@ -809,15 +807,14 @@ def cmd_run(argv):
                 mod.predict_dev = hook(mod.predict_dev)
             spec.loader.exec_module = exec_module
             return spec
-    if "reader_data" in sys.modules:
-        sys.modules["reader_data"].predict_dev = hook(
-            sys.modules["reader_data"].predict_dev)
+    if rd in sys.modules:
+        sys.modules[rd].predict_dev = hook(sys.modules[rd].predict_dev)
     else:
         sys.meta_path.insert(0, _Patch())
-    # readers: a tagged reader checkpoint loads as TagReader, tag E11_RTAG
-    rmode = os.environ.get("E11_RTAG", "unknown")
+    # readers: a tagged reader checkpoint loads as TagReader, tag INKMAP_RTAG
+    rmode = paths.env("RTAG", "unknown")
     if rmode not in TAGS + ("unknown",):
-        sys.exit(f"E11_RTAG={rmode}?")
+        sys.exit(f"INKMAP_RTAG={rmode}?")
     try:
         from . import reader_model as RM
     except ImportError:
@@ -837,19 +834,20 @@ def cmd_run(argv):
                     f.write(f"reader {path}\t{rmode}\n")
             return m, ck
         RM.load = rload
-    # child scripts (e11_rhythm_eval.py runs the checker) run wrapped too
+    # inkmap commands started as child processes (paths.command) run wrapped too
     import subprocess
     orig_run = subprocess.run
+    launch = paths.command("")[2]
 
     def sub_run(args, *a, **k):
-        if isinstance(args, (list, tuple)) and len(args) > 1 and \
-                args[0] == sys.executable and str(args[1]).endswith(".py"):
-            args = [args[0], os.path.abspath(__file__), "run"] + \
-                [str(x) for x in args[1:]]
+        if isinstance(args, (list, tuple)) and args and args[0] == sys.executable \
+                and launch in list(args[:3]):
+            i = list(args).index(launch)
+            args = [str(x) for x in args[:i + 1]] + ["tag", "run"] + \
+                [str(x) for x in args[i + 1:]]
         return orig_run(args, *a, **k)
     subprocess.run = sub_run
-    sys.argv = [script] + argv[1:]
-    runpy.run_path(script, run_name="__main__")
+    cli.run(argv[0], argv[1:])
 
 
 def main():
@@ -859,8 +857,8 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("crops")
-    s.add_argument("--synth", default=os.path.normpath(os.path.join(
-        HERE, "..", "..", "..", "..", "work", "synth")))
+    from . import paths
+    s.add_argument("--synth", default=os.path.join(paths.WORK, "synth"))
     s.add_argument("--labels", default="v5")
     s.add_argument("--variants", required=True)
     s.add_argument("--crops", type=int, required=True)

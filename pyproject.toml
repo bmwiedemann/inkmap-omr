@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inkmap-omr"
+version = "0.1.0"
+description = "Pixel-level symbol detector for printed music, a reader of its maps and a checker of OMR readings against the ink"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "AGPL-3.0-or-later"}
+dependencies = ["numpy", "opencv-python-headless", "torch"]
+
+[project.optional-dependencies]
+onnx = ["onnxruntime"]        # run the detector's ONNX exports (faster on CPUs)
+export = ["onnx"]             # detector-onnx export
+
+[project.scripts]
+inkmap = "inkmap_omr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

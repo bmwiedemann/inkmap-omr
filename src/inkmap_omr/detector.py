@@ -41,6 +41,7 @@ from .detector_train import (UNet, PIX_CLASSES, WORK, load_index,  # noqa
                                 PIX_CLASSES_V5, V5_TO_V4, set_labels,
                                 PIX_CLASSES_V6, V6_TO_V4, V6_TO_V5)
 from . import staffspace  # noqa: E402
+from . import paths  # noqa: E402
 
 GLYPH = [2, 16, 4, 5, 6, 14, 7, 8, 9, 10, 11]
 LINE = [1, 3, 13, 12, 15]
@@ -57,16 +58,16 @@ MIN_AREA = 6
 # durations 0.980 (L 0.979, M 0.979), accidentals 0.965, checker P 0.91 /
 # R 0.57; members' disagreement lowers the confidence (head_lowconf review
 # flags).  A single checkpoint path works everywhere too.
-DEFAULT_MODEL = ",".join(os.path.join(WORK, "synth", "model",
-                                      f"unet_det_{m}.pt") for m in "LM")
+DEFAULT_MODEL = ",".join(paths.model("synth", "model", f"unet_det_{m}.pt")
+                         for m in "LM")
 
 
 # the same ensemble as ONNX (detector_onnx.py export of each checkpoint): onnxruntime
 # gives byte-identical checker output (all 63 movements, the omr-service bench)
 # in about two thirds of the CPU time (log 30 Nov).  The checker uses it when
 # both files are there.
-DEFAULT_MODEL_ONNX = ",".join(os.path.join(WORK, "synth", "model",
-                                           f"unet_det_{m}.onnx") for m in "LM")
+DEFAULT_MODEL_ONNX = ",".join(paths.model("synth", "model", f"unet_det_{m}.onnx")
+                              for m in "LM")
 
 
 def checker_model():

@@ -883,8 +883,10 @@ def sig_eval(results, out=None):
     results: [(path, read_page result)]."""
     import re
     from collections import Counter, defaultdict
+    from . import paths
+    paths.project_modules()
     import voices
-    mv = json.load(open(os.path.join(HERE, "..", "movements.json")))
+    mv = json.load(open(paths.project_file("movements.json")))
     table = {"nba": voices.NBA_CLEF, "bga": voices.BGA_CLEF,
              "bga2": voices.BGA_CLEF}
     S = defaultdict(Counter)
@@ -1000,7 +1002,8 @@ def main():
                 cm = cv2.imread(cp[:-8] + ".conf.png", cv2.IMREAD_GRAYSCALE)
         if cls is None:
             if model is None:
-                model = load_model(a.model or DEFAULT_MODEL, fine=a.fine)
+                from . import paths
+                model = load_model(paths.models(a.model or DEFAULT_MODEL), fine=a.fine)
             cls, cm = predict(model, gray, norm=True, conf=True)
             if a.cache:
                 os.makedirs(a.cache, exist_ok=True)

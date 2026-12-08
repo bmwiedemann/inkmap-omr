@@ -43,7 +43,7 @@ maps come from the GPU in bf16: a rerun there is not guaranteed to give the
 same strips bit for bit; the strips of real pages (CPU, fp32) are.
 The synthetic evaluation set is separate and reproducible: the pages with
 index % 20 == 0 rendered again with the pinned fonts, maps on the CPU
-(E11C_OUT=.../e11c2_val: gen --only-val with the three commands above,
+(INKMAP_OUT=.../e11c2_val: gen --only-val with the three commands above,
 maps --variants 1 --device cpu).
 """
 import argparse
@@ -59,11 +59,10 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GEMEINFREI = os.path.normpath(os.path.join(HERE, ".."))
-WORK = os.environ.get("E11C_WORK") or os.path.normpath(
-    os.path.join(GEMEINFREI, "..", "..", "..", "work"))
+from . import paths  # noqa: E402
+from .paths import WORK  # noqa: E402
 # reader v2 data (v1, the prototype of 29 Nov, lives in synth/e11c)
-OUT = os.environ.get("E11C_OUT") or os.path.join(WORK, "synth", "e11c2")
+OUT = paths.env("OUT") or os.path.join(WORK, "synth", "e11c2")
 
 from . import reader_tokens as T  # noqa: E402
 
@@ -287,8 +286,10 @@ def bwv_index():
     """[(nr, voice, key, time, bar_q, [measure events])] of the checked
     voices outside the held-out movements."""
     global _BWV
+    if _BWV is None and not paths.PROJECT:
+        _BWV = []                 # no score project: only random music
     if _BWV is None:
-        mv = json.load(open(os.path.join(GEMEINFREI, "movements.json")))
+        mv = json.load(open(paths.project_file("movements.json")))
         _BWV = []
         for nr in range(1, 65):
             cfg = mv.get(str(nr)) or {}
@@ -301,7 +302,7 @@ def bwv_index():
             if cfg["time"] not in T.TIMES:
                 continue
             for v in "SATB":
-                p = os.path.join(GEMEINFREI, "data", f"{nr:02d}", "voices",
+                p = os.path.join(paths.project_file("data"), f"{nr:02d}", "voices",
                                  f"{v}.json")
                 if os.path.exists(p):
                     mm = json.load(open(p))["measures"]
@@ -1093,13 +1094,13 @@ def pinned_fonts():
     """The fontconfig file of the music-farm lilypond engine (text in
     DejaVu on every host; without it LilyPond takes C059, TeX Gyre Schola
     or DejaVu Serif, whichever a host has, and the lyrics get other
-    widths).  E11C_FONTCONFIG names it; else the installed engine file or
+    widths).  INKMAP_FONTCONFIG names it; else the installed engine file or
     the one in the music-farm checkout next to this repository; "" when
     none is there (the host's fonts are used then)."""
-    for f in (os.environ.get("E11C_FONTCONFIG"),
+    for f in (paths.env("FONTCONFIG"),
               "/usr/share/music-farm/engines/lilypond-fonts.xml",
               os.path.normpath(os.path.join(
-                  GEMEINFREI, "..", "..", "..", "music-farm", "engines",
+                  paths.REPO, "..", "music-farm", "engines",
                   "lilypond-fonts.xml"))):
         if f and os.path.exists(f):
             return f
@@ -1501,9 +1502,7 @@ VAR_W = [0.15, 0.2, 0.2, 0.2, 0.15, 0.1]
 
 def degrade_page(gray, var, rng):
     from .detector_train import apply_1bit, apply_worn
-    sys.path.insert(0, os.environ.get("E11C_DEGRADE") or os.path.normpath(
-        os.path.join(GEMEINFREI, "..", "..", "..", "sheetscan", "bench")))
-    import degrade
+    degrade = paths.degrade()
     f = rng.uniform(0.8, 1.08)
     if var == "scan":
         f *= 1.3                           # degrade.scan goes to 150 dpi
@@ -1657,7 +1656,7 @@ def main():
     ap.add_argument("--staves", type=int, default=8)
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--only-val", action="store_true",
-                    help="gen: only the validation pages (index % 20 == 0)")
+                    help="gen: only the validation pages (index %% 20 == 0)")
     ap.add_argument("--breve", type=float, default=0.0,
                     help="gen: share of staves in 4/2 with breves")
     ap.add_argument("--wide", type=float, default=0.0,

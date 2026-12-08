@@ -48,8 +48,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 from . import reader_tokens as T  # noqa: E402
 from . import reader_data as D  # noqa: E402
 
-DEFAULT_MODEL = os.path.join(D.WORK, "synth", "e11c", "model_v4", "reader.pt")
-DEFAULT_DET = os.path.join(D.WORK, "synth", "model", "unet_det_N_v9gen2.pt")
+DEFAULT_MODEL = D.paths.model("synth", "e11c", "model_v4", "reader.pt")
+DEFAULT_DET = D.paths.model("synth", "model", "unet_det_N_v9gen2.pt")
 BARLINE = (26, 27, 28)         # v5 classes barline, barline_double, barline_repeat
 DOUBLE = (27, 28)
 TEXT = 11
@@ -250,7 +250,7 @@ def main():
     for name in ("model", "det"):
         path = getattr(a, name)
         if not os.path.isabs(path) and not os.path.exists(path):
-            setattr(a, name, os.path.join(D.WORK, path))
+            setattr(a, name, D.paths.model(path))
     import cv2
     import torch
     from . import staffspace

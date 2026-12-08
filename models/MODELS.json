@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "note": "Paths are relative to this directory and to a work directory (INKMAP_WORK) alike. Checkpoints (.pt) are Python pickles: load only files you trust.",
+ "models": [
+  {
+   "path": "synth/model/unet_det_N_v9gen2.pt",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4951447,
+   "sha256": "991693661be2878dba7d78a9f27ec0106235ae42d6aad735afe0fc0ddb7d3987",
+   "what": "General detector, 32 classes (labels v5). Default of detect, survey, read, ledger and of check --photo.",
+   "trained_on": "LilyPond renders only (80,000 crops: 30,000 from the checked text of a score project, 50,000 random music pages, each in its own engraving style; clean, scan, photo, 1-bit and worn variants). No scan of a printed edition."
+  },
+  {
+   "path": "synth/model/unet_det_N_v9gen2.onnx",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4910522,
+   "sha256": "59ed606e6cb0cf4724f95522d11d506bf00214dadfea66ea220291cd6e0450b7",
+   "what": "ONNX export of unet_det_N_v9gen2.pt (detector-onnx; .onnx.src holds the checkpoint's sha256).",
+   "trained_on": "as the checkpoint"
+  },
+  {
+   "path": "synth/model/unet_det_L.pt",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4950167,
+   "sha256": "4966b38e3fd56d7368b490c0846b23802923dc5491539c708329758f256b1473",
+   "what": "Detector L, 17 classes. Member of the L+M ensemble, the default of check on scans.",
+   "trained_on": "LilyPond renders only: the checked text of a score project and random music, in an old-engraving style, with scan, photo and 1-bit degradations."
+  },
+  {
+   "path": "synth/model/unet_det_L.onnx",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4909500,
+   "sha256": "83b8fd4fa2985bbf52df79aab487bf4197570191f292cb549b874dd0c758f8ce",
+   "what": "ONNX export of unet_det_L.pt.",
+   "trained_on": "as the checkpoint"
+  },
+  {
+   "path": "synth/model/unet_det_M.pt",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4950167,
+   "sha256": "4543ab5031a9a034fa38f92c097c01ec7ea87a5645f551d27fd6e0f0d84b5aa5",
+   "what": "Detector M, 17 classes: L's data plus worn 1-bit crops. Member of the L+M ensemble.",
+   "trained_on": "LilyPond renders only: the checked text of a score project and random music, in an old-engraving style, with scan, photo and 1-bit degradations, plus worn 1-bit crops of the same renders."
+  },
+  {
+   "path": "synth/model/unet_det_M.onnx",
+   "kind": "detector",
+   "in_git": true,
+   "bytes": 4909500,
+   "sha256": "72cadf936cc8c5f3846f9bf043b84cf2d36bb077e1f99d8e44988e52d2b6b155",
+   "what": "ONNX export of unet_det_M.pt.",
+   "trained_on": "as the checkpoint"
+  },
+  {
+   "path": "synth/e11c/model_v4/reader.pt",
+   "kind": "reader",
+   "in_git": false,
+   "bytes": 62766435,
+   "sha256": "12b340203149211f348cd74b640fa9db054f9e1278da9f2791eae84969680e60",
+   "what": "Map reader v4 (15.7 M parameters), reads the maps of unet_det_N_v9gen2. Default of read, survey and adapt. Not in git (62.8 MB): a release asset; put it at this path.",
+   "trained_on": "Reader v3 (LilyPond renders only) fine-tuned for 4,000 steps on 8 synthetic and 8 real staves per batch. Real staves: 18,607 bars of Bach, Weihnachtsoratorium BWV 248, cut from scans of the Neue Bach-Ausgabe (1960) and the Bach-Gesellschaft edition, labels from a hand-checked text; 695 bars of Vivaldi, Gloria RV 589, cut from renders of two typeset (born-digital) full scores on IMSLP (805385 and 12032), labels from a hand-checked text; 260 bars of Mozart, Requiem, cut from a scan of the old Breitkopf & Härtel full score (IMSLP 26746), labels from another reader's bars that passed a strict agreement rule. The checkpoint holds the weights and the fine-tuning statistics, no image."
+  }
+ ]
+}

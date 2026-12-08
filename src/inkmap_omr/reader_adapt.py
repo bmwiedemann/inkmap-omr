@@ -71,10 +71,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 from . import reader_tokens as T  # noqa: E402
 from . import reader_data as D  # noqa: E402
 
-DEFAULT_INIT = os.path.join(D.WORK, "synth", "e11c", "model_v4", "reader.pt")  # reader v4
+DEFAULT_INIT = D.paths.model("synth", "e11c", "model_v4", "reader.pt")  # reader v4
 DEFAULT_SYNTH = os.path.join(D.WORK, "synth", "e11c", "model_v3", "synth")
 # the reader step's detector for scans (reader_job.py default since 30 Nov 2026)
-DEFAULT_DET = os.path.join(D.WORK, "synth", "model", "unet_det_N_v9gen2.pt")
+DEFAULT_DET = D.paths.model("synth", "model", "unet_det_N_v9gen2.pt")
 CLEF = {"G2": "treble", "G2-8": "treble_8", "F4": "bass", "C1": "soprano",
         "C3": "alto", "C4": "tenor"}
 
@@ -136,7 +136,7 @@ def bar_length(notes):
 def cmd_labels(a):
     import cv2
     import torch
-    import merge
+    from . import baralign as merge
     from . import staffspace
     from . import reader_eval as E
     from . import reader_real as R
@@ -475,7 +475,7 @@ def canonical(path):
 def cmd_train(a):
     from . import reader_real as R
     srcs = sorted({r["src"] for r in R.load_labels(a.labels)})
-    cmd = [sys.executable, os.path.join(HERE, "reader_finetune.py"),
+    cmd = [x for x in D.paths.command("reader-finetune") if x != "-I"] + [
            "--init", a.init, "--real", a.labels, "--synth", a.synth,
            "--out", a.out, "--gold", "homr1", "--src", ",".join(srcs),
            "--steps", str(a.steps), "--threads", str(a.threads),
@@ -519,10 +519,10 @@ def cmd_train(a):
 
 def _resolve(path, default):
     """A model path as a work manifest names it: absolute, relative to the current
-    directory, or relative to the models' work directory (E11C_WORK)."""
+    directory, or relative to the models' work directory (INKMAP_WORK, else the shipped models/)."""
     path = path or default
     if not os.path.isabs(path) and not os.path.exists(path):
-        path = os.path.join(D.WORK, path)
+        path = D.paths.model(path)
     return os.path.abspath(path)
 
 
@@ -615,7 +615,7 @@ def cmd_plan(a):
                 args[args.index(flag) + 1] = value
             else:
                 args += [flag, value]
-        rc = subprocess.run([sys.executable, "-I", os.path.join(HERE, "reader_job.py")] + args,
+        rc = subprocess.run(D.paths.command("read") + args,
                             cwd=os.path.abspath(j["dir"]), env=env).returncode
         done["reread"][j["dir"]] = "ok" if rc == 0 else f"exit status {rc}"
     cost["reread"] = {"wall_s": round(time.monotonic() - t0), "cpu_s": round(_cpu() - c0)}

@@ -352,7 +352,7 @@ def majority(vals, default):
 def build_reading(staves, voice, mode, clef_given, key_given, bar_q):
     """staves: [(clef, key, [(bar, conf, span)])] in reading order ->
     (merge keys per measure, conf per measure, bars as parsed)."""
-    import merge
+    from . import baralign as merge
     clefs = [s[0] for s in staves]
     keys = [s[1] for s in staves]
     run_clef = majority(clefs, "treble")
@@ -421,16 +421,16 @@ def classify(key, truth_key):
 
 
 def cmd_real(a):
-    import merge
-    from editions import fmt_to_events
+    from . import baralign as merge
+    from .baralign import fmt_to_events
+    D.paths.project_modules()
     from edition_truth import load_truth, truth_for
     import voices as V
     torch.set_num_threads(a.threads)
     model, ck = load(a.model, a.device)
     mode_in = ck.get("input", "maps")
     has_ctx = model.cfg["n_vocab"] > T.N_VOCAB_V1
-    movements = json.load(open(os.path.join(D.GEMEINFREI,
-                                            "movements.json")))
+    movements = json.load(open(D.paths.project_file("movements.json")))
     et = load_truth()
     pages = [json.loads(l) for l in open(os.path.join(REAL, "pages.jsonl"))]
     by = defaultdict(list)
@@ -864,7 +864,7 @@ def cmd_job(a):
     apart (staves_by_layout); the reading itself never uses homr."""
     import hashlib
     import cv2
-    import merge
+    from . import baralign as merge
     from . import staffspace
     from .detector import DEFAULT_MODEL, load_model
     torch.set_num_threads(a.threads)

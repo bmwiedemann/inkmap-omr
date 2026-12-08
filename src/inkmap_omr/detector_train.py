@@ -41,8 +41,7 @@ import torch
 import torch.nn as nn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GEMEINFREI = os.path.normpath(os.path.join(HERE, ".."))
-WORK = os.path.normpath(os.path.join(GEMEINFREI, "..", "..", "..", "work"))
+from .paths import WORK  # noqa: E402
 
 # palette of synth_color.py (BGR) -> coarse classes
 import cv2  # noqa: E402
@@ -1116,11 +1115,8 @@ def make_page(rec, variant, rng, center=None, rot=0.0, rot_aug=0.0,
             if imgv is None:
                 return None
         else:
-            _sys_path = os.path.normpath(os.path.join(
-                GEMEINFREI, "..", "..", "..", "sheetscan", "bench"))
-            if _sys_path not in sys.path:
-                sys.path.insert(0, _sys_path)
-            import degrade
+            from . import paths
+            degrade = paths.degrade()
             drng = np.random.default_rng(seed)
             # degrade expects BGR (synth_corpus passes the BGR render)
             bgr = cv2.cvtColor(clean, cv2.COLOR_GRAY2BGR)

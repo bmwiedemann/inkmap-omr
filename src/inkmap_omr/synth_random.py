@@ -47,12 +47,10 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GEMEINFREI = os.path.normpath(os.path.join(HERE, ".."))
-WORK = os.path.normpath(os.path.join(GEMEINFREI, "..", "..", "..", "work"))
-sys.path.insert(0, os.path.normpath(os.path.join(
-    GEMEINFREI, "..", "..", "..", "sheetscan", "bench")))
-import degrade  # noqa: E402
-from synth_corpus import render, STAFF_SIZE  # noqa: E402
+from . import paths  # noqa: E402
+from .paths import WORK  # noqa: E402
+from .synth_render import render, STAFF_SIZE  # noqa: E402
+degrade = paths.degrade()
 
 LETTERS = "cdefgab"
 SHARP_ORDER = "fcgdaeb"
@@ -340,6 +338,7 @@ def main():
     a = ap.parse_args()
     k, n = (int(x) for x in a.shard.split("/"))
     variants = a.variants.split(",")
+    os.makedirs(a.out, exist_ok=True)
     labfiles = {v: open(os.path.join(a.out, f"labels-{v}.jsonl"), "a")
                 for v in variants}
     ok = bad = 0
